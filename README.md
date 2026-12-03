@@ -1,55 +1,65 @@
-# Victron VE.Direct — Home Assistant Integration
+<p align="center">
+  <img src="https://raw.githubusercontent.com/k3mpaxl/pekaway-ha-victron-vedirect/main/custom_components/victron_vedirect/brand/icon@2x.png" width="120" alt="Victron VE.Direct">
+</p>
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%E2%89%A52024.10-blue)](https://www.home-assistant.io/)
+# Victron VE.Direct for Home Assistant
+
+**Your solar charger and battery monitor, live in Home Assistant.**
+
+Reads Victron MPPT solar chargers and SmartShunt/BMV battery monitors over the VE.Direct serial port. The device type is detected automatically. One of the [Pekaway VAN PI CORE](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant) integrations.
+
+[![Add to HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=k3mpaxl&repository=pekaway-ha-victron-vedirect&category=integration)
+
+[![Release](https://img.shields.io/github/v/release/k3mpaxl/pekaway-ha-victron-vedirect)](https://github.com/k3mpaxl/pekaway-ha-victron-vedirect/releases)
 [![Validate](https://github.com/k3mpaxl/pekaway-ha-victron-vedirect/actions/workflows/validate.yml/badge.svg)](https://github.com/k3mpaxl/pekaway-ha-victron-vedirect/actions/workflows/validate.yml)
-
-Read live data from **Victron** MPPT solar chargers and SmartShunt/BMV battery monitors via the VE.Direct serial protocol.
-
-> Part of the [Pekaway VAN PI CORE](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant) integration family.
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-%E2%89%A52024.12-blue)](https://www.home-assistant.io/)
 
 ## Features
 
-- **Auto-detection** of device type (MPPT or SmartShunt/BMV)
-- **MPPT sensors**: PV voltage/power, battery voltage/current, charge state, yield (today/total), MPPT mode
-- **SmartShunt sensors**: state of charge, consumed Ah, time to go, battery voltage/current, energy charged/discharged
-- **Binary sensors**: alarm, relay state
-- Full Config Flow UI — no YAML needed
+- **Auto-detection** of the device type (MPPT or SmartShunt/BMV)
+- **MPPT sensors** – PV voltage and power, battery voltage and current, charge state, yield (today, yesterday, 30 days, total), MPPT mode
+- **SmartShunt/BMV sensors** – state of charge, consumed Ah, time to go, battery voltage and current, energy charged and discharged, discharge statistics
+- **Binary sensors** – alarm and relay state
+- **Configurable poll interval** (default 5 s)
+- Set up completely in the UI, no YAML
 
-## Prerequisites
+## Why you need it
 
-| | |
-|---|---|
-| **Hardware** | Victron device with VE.Direct port |
-| **Cable** | VE.Direct-to-USB or VE.Direct-to-UART |
-| **Raspberry Pi** | `dtoverlay=uart4` (MPPT) and/or `dtoverlay=uart5` (SmartShunt) in `config.txt` when using UART |
-| **Home Assistant** | ≥ 2024.10 |
+| ❌ Without | ✅ With |
+| :--- | :--- |
+| Charger and battery data only in the Victron app | State of charge, PV power and yield on your dashboard, with history |
+| No reaction to the battery state | Automations on the state of charge or an alarm (e.g. switch loads, send a notification) |
 
-> See the [VAN PI CORE setup guide](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant#2-configtxt-anpassen) for detailed `config.txt` instructions.
+## Supported hardware
 
-## Installation via HACS
+| Hardware | Notes |
+| :--- | :--- |
+| Victron MPPT solar chargers with a VE.Direct port | detected by product ID |
+| Victron SmartShunt and BMV battery monitors with a VE.Direct port | detected by product ID |
+| Connection | VE.Direct-to-USB cable, or the UART of the Pekaway VAN PI CORE board (`dtoverlay=uart4` for the MPPT, `dtoverlay=uart5` for the SmartShunt) |
 
-1. **HACS** → **Integrations** → three dots → **Custom repositories**
-2. Add: `https://github.com/k3mpaxl/pekaway-ha-victron-vedirect` → **Integration**
-3. Install **Victron VE.Direct**, restart Home Assistant.
+Needs Home Assistant 2024.12 or newer. The [VAN PI CORE setup guide](https://github.com/k3mpaxl/pekaway-vanpi-homeassistant#2-configtxt-anpassen) explains the `config.txt` for the UART.
 
-## Setup
+## Quick start
 
-1. **Settings → Devices & Services → + Add Integration**
-2. Search for **Victron VE.Direct**
-3. Enter the serial port (e.g. `/dev/ttyUSB0` or `/dev/serial/by-id/...`)
-4. Baud rate defaults to 19200.
-5. The device type is detected automatically.
+1. Click **Add to HACS** above (or HACS → ⋮ → *Custom repositories* → `https://github.com/k3mpaxl/pekaway-ha-victron-vedirect`, category *Integration*), download, restart Home Assistant.
+2. **Settings → Devices & Services → Add integration → Victron VE.Direct**.
+3. Enter the serial port (e.g. `/dev/ttyUSB0` or `/dev/serial/by-id/…`). The baud rate defaults to 19200 and the device type is detected automatically.
 
-## Migration from v1.x
+## Good to know
 
-The older `victron_mppt` and `victron_smartshunt` YAML integrations have been merged into this single integration. Remove old YAML entries and set up via the UI instead.
+- Use the `/dev/serial/by-id/…` path when you have several USB adapters – it stays the same after a reboot.
+- Add one entry per Victron device.
 
 ## Removal
 
-1. **Settings → Devices & Services** → click the integration → **Delete**
-2. Optionally uninstall via HACS.
+1. **Settings → Devices & Services** → open the integration → **Delete**.
+2. Optionally uninstall it in HACS.
+
+## Credits
+
+Merges and continues the `victron_mppt` and `victron_smartshunt` components of [maxlin1's Pekaway repository](https://github.com/maxlin1/PekawayVANPICORE_homeassistant). Those YAML-configured components are replaced by this UI-configured integration.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT – see [LICENSE](./LICENSE).
