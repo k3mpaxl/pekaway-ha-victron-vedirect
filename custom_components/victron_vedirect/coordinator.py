@@ -6,6 +6,7 @@ import asyncio
 import logging
 from dataclasses import dataclass, field
 from datetime import timedelta
+from time import monotonic
 
 import serial
 
@@ -18,6 +19,7 @@ from .const import (
     DOMAIN,
     KIND_BMV,
     KIND_MPPT,
+    NO_FRAME_TIMEOUT,
     PID_BMV_PREFIXES,
     PID_MPPT_PREFIXES,
 )
@@ -87,6 +89,9 @@ class VEDirectCoordinator(DataUpdateCoordinator[dict[str, str]]):
         self._stop = asyncio.Event()
         self._latest: dict[str, str] = {}
         self._lock = asyncio.Lock()
+        # When the last valid frame arrived, or when the reader started. The monotonic
+        # clock does not jump when the system time is corrected.
+        self._last_frame_at = monotonic()
 
     @property
     def frames_ok(self) -> int:
@@ -166,10 +171,13 @@ class VEDirectCoordinator(DataUpdateCoordinator[dict[str, str]]):
                 chunk = await self.hass.async_add_executor_job(self._read_chunk_sync)
                 if chunk:
                     self._parser.feed(chunk)
-                    frame = self._parser.pop_frame()
-                    if frame is not None:
+                    # A device sends several blocks with different fields (Victron's
+                    # protocol description), so every valid block adds to what is
+                    # known instead of replacing it.
+                    for frame in self._parser.frames():
                         async with self._lock:
-                            self._latest = frame
+                            self._latest.update(frame)
+                            self._last_frame_at = monotonic()
             except (serial.SerialException, OSError) as err:
                 _LOGGER.warning(
                     "VE.Direct serial error on %s (retry in %ss): %s",
@@ -195,8 +203,16 @@ class VEDirectCoordinator(DataUpdateCoordinator[dict[str, str]]):
     # ------------------------------------------------------------------
 
     async def _async_update_data(self) -> dict[str, str]:
-        """Return the latest frame, or raise UpdateFailed if none yet."""
+        """Return what the device last said; fail when it has gone quiet."""
         async with self._lock:
+            silent_for = monotonic() - self._last_frame_at
+            if silent_for > NO_FRAME_TIMEOUT:
+                # Everything heard so far is out of date. Drop it, so that a field the
+                # device does not send again is not shown as current after the pause.
+                self._latest.clear()
+                raise UpdateFailed(
+                    f"No valid VE.Direct frame from {self._port} for {silent_for:.0f} s"
+                )
             frame = dict(self._latest)
         if not frame:
             # Do not raise on the first few cycles — entity-unavailable

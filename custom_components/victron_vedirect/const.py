@@ -19,6 +19,10 @@ CONF_DEVICE_KIND: Final = "device_kind"
 DEFAULT_BAUDRATE: Final = 19200
 DEFAULT_SCAN_INTERVAL: Final = 5  # seconds
 
+# A device sends a block every second. Without a valid frame for this long the port is
+# silent (cable pulled, device off) and the sensors become unavailable.
+NO_FRAME_TIMEOUT: Final = 30  # seconds
+
 # -- Device kinds ---------------------------------------------------------
 KIND_MPPT: Final = "mppt"           # Solar Charge Controller
 KIND_BMV: Final = "bmv"             # SmartShunt / BMV battery monitor

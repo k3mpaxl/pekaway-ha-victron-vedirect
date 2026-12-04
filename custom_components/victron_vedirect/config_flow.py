@@ -66,12 +66,17 @@ OPTIONS_SCHEMA = vol.Schema(
 
 
 def _probe_serial(port: str, baudrate: int, timeout: float = 4.0) -> dict[str, str]:
-    """Open the port and try to parse one complete VE.Direct frame.
+    """Open the port and read what the device says, until it has named itself.
 
-    Raises SerialException / OSError on connection errors, or returns an
-    empty dict if no frame arrived within ``timeout`` seconds.
+    A device sends several blocks with different fields, and not every block carries
+    the PID that tells the device type. So the valid frames are put together until a
+    PID is among them. After ``timeout`` seconds the answer is whatever was heard,
+    which is an empty dict for a silent port.
+
+    Raises SerialException / OSError on connection errors.
     """
     parser = VEDirectParser()
+    heard: dict[str, str] = {}
     ser = serial.Serial(port, baudrate, timeout=1)
     try:
         deadline = time.monotonic() + timeout
@@ -80,15 +85,16 @@ def _probe_serial(port: str, baudrate: int, timeout: float = 4.0) -> dict[str, s
             if not chunk:
                 continue
             parser.feed(chunk)
-            frame = parser.pop_frame()
-            if frame is not None:
-                return frame
+            for frame in parser.frames():
+                heard.update(frame)
+            if "PID" in heard:
+                break
     finally:
         try:
             ser.close()
         except Exception:  # noqa: BLE001
             pass
-    return {}
+    return heard
 
 
 class VictronConfigFlow(ConfigFlow, domain=DOMAIN):

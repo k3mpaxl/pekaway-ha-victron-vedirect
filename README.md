@@ -21,6 +21,7 @@ Reads Victron MPPT solar chargers and SmartShunt/BMV battery monitors over the V
 - **SmartShunt/BMV sensors** – state of charge, consumed Ah, time to go, battery voltage and current, energy charged and discharged, discharge statistics
 - **Binary sensors** – alarm and relay state
 - **Checked data** – every frame is verified by its checksum, a damaged one is dropped instead of showing a wrong value
+- **Honest when the device goes quiet** – no valid frame for 30 seconds (cable pulled, device off) and the sensors show *unavailable* instead of old values
 - **Configurable poll interval** (default 5 s)
 - Set up completely in the UI, no YAML
 
@@ -52,6 +53,7 @@ Needs Home Assistant 2024.12 or newer. The [VAN PI CORE setup guide](https://git
 - Use the `/dev/serial/by-id/…` path when you have several USB adapters – it stays the same after a reboot.
 - Add one entry per Victron device.
 - A frame damaged on the line (noise, a long cable) is dropped. The previous values stay until the next good frame, usually a second later. **Diagnostics** show how many frames passed the check and how many were dropped.
+- When no valid frame arrives for 30 seconds (cable pulled, device switched off, wrong port) the sensors turn *unavailable* and the log names the port. They come back with the next valid frame.
 
 ## Removal
 

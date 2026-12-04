@@ -90,3 +90,19 @@ SEPARATOR_FRAMES = (
     ("tab", _FIELDS + b"\r\nFW\t1.0VZ\r\nChecksum\t\t", "1.0VZ"),
     ("colon", _FIELDS + b"\r\nFW\t1.UZ\r\nChecksum\t:", "1.UZ"),
 )
+
+
+def mppt_frame(millivolt: int) -> bytes:
+    """A complete MPPT frame like ``MPPT_FRAME``, with another battery voltage."""
+    return with_checksum(_FIELDS.replace(b"V\t13500", b"V\t%d" % millivolt))
+
+
+# The data of a battery monitor can come in two blocks with different fields (Victron:
+# "Multiple blocks are sent containing different fields"). Which field a real device
+# puts into which block is up to the device: these two are made up, so that each one
+# feeds a sensor of its own (battery voltage 13.5 V, energy discharged 12.34 kWh); the
+# first one also carries the alarm flag (off).
+BLOCK_WITH_VOLTAGE = with_checksum(
+    b"\r\nPID\t0x203\r\nV\t13500\r\nI\t-1500\r\nSOC\t950\r\nAlarm\tOFF"
+)
+BLOCK_WITH_ENERGY = with_checksum(b"\r\nH17\t1234\r\nH18\t5678")
