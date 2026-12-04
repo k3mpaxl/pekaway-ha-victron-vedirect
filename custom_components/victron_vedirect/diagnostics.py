@@ -37,6 +37,8 @@ async def async_get_config_entry_diagnostics(
             TO_REDACT,
         ),
         "coordinator": {
+            "frames_ok": coordinator.frames_ok,
+            "frames_dropped": coordinator.frames_dropped,
             "last_update_success": coordinator.last_update_success,
             "update_interval": (
                 coordinator.update_interval.total_seconds()

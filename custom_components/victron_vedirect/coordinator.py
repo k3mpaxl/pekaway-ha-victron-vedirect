@@ -88,6 +88,16 @@ class VEDirectCoordinator(DataUpdateCoordinator[dict[str, str]]):
         self._latest: dict[str, str] = {}
         self._lock = asyncio.Lock()
 
+    @property
+    def frames_ok(self) -> int:
+        """Frames read from the port that passed the checksum."""
+        return self._parser.frames_ok
+
+    @property
+    def frames_dropped(self) -> int:
+        """Frames read from the port and dropped because the checksum did not fit."""
+        return self._parser.frames_dropped
+
     # ------------------------------------------------------------------
     # Lifecycle
     # ------------------------------------------------------------------
