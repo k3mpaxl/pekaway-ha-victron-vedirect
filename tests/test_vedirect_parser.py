@@ -11,6 +11,8 @@ from vedirect_frames import (
     MPPT_FIELDS,
     MPPT_FRAME,
     SEPARATOR_FRAMES,
+    VICTRON_FAQ_FIELDS,
+    VICTRON_FAQ_FRAME,
     with_checksum,
 )
 
@@ -24,6 +26,14 @@ def test_a_frame_is_complete_with_its_checksum_byte() -> None:
 
     assert parser.pop_frame() == MPPT_FIELDS
     assert parser.pop_frame() is None
+
+
+def test_the_example_frame_from_victrons_faq_passes_the_check() -> None:
+    """A frame Victron published, with Victron's own checksum byte, is taken as it is."""
+    parser = VEDirectParser()
+    parser.feed(VICTRON_FAQ_FRAME)
+
+    assert parser.pop_frame() == VICTRON_FAQ_FIELDS
 
 
 def test_a_damaged_frame_is_dropped() -> None:

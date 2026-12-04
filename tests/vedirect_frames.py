@@ -48,6 +48,35 @@ def with_checksum(fields: bytes) -> bytes:
     return body + bytes([-sum(body) % 256])
 
 
+# The example text frame (a BMV-700) from Victron's VE.Direct protocol FAQ, byte for byte,
+# with Victron's own checksum byte 0xd8. The one frame here that was not made up for these
+# tests. https://www.victronenergy.com/live/vedirect_protocol:faq
+VICTRON_FAQ_FRAME = bytes.fromhex(
+    """
+    0d 0a 50 49 44 09 30 78  32 30 33 0d 0a 56 09 32
+    36 32 30 31 0d 0a 49 09  30 0d 0a 50 09 30 0d 0a
+    43 45 09 30 0d 0a 53 4f  43 09 31 30 30 30 0d 0a
+    54 54 47 09 2d 31 0d 0a  41 6c 61 72 6d 09 4f 46
+    46 0d 0a 52 65 6c 61 79  09 4f 46 46 0d 0a 41 52
+    09 30 0d 0a 42 4d 56 09  37 30 30 0d 0a 46 57 09
+    30 33 30 37 0d 0a 43 68  65 63 6b 73 75 6d 09 d8
+    """
+)
+VICTRON_FAQ_FIELDS = {
+    "PID": "0x203",
+    "V": "26201",
+    "I": "0",
+    "P": "0",
+    "CE": "0",
+    "SOC": "1000",
+    "TTG": "-1",
+    "Alarm": "OFF",
+    "Relay": "OFF",
+    "AR": "0",
+    "BMV": "700",
+    "FW": "0307",
+}
+
 # An asynchronous HEX message: starts with ':' and ends with a line feed. Devices may
 # send one at any time, between text frames or between two fields of one.
 HEX_MESSAGE = b":7F0ED0000A\n"
